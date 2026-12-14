@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="error_ic"> 300dp </dimen>
+    <dimen name="error_ic_margin_top"> 50dp </dimen>
+    <dimen name="error_text_size"> 50dp </dimen>
+    <dimen name="error_text_margin_top"> 50dp </dimen>
+    <dimen name="image_xl"> 120dp </dimen>
+    <dimen name="spacing_vertical"> 16dp </dimen>
+    <dimen name="spacing_horizontal"> 16dp </dimen>
+
+
+
+</resources>
