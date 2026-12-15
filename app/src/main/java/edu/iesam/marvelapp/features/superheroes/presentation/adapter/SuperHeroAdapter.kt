@@ -40,7 +40,7 @@ class SuperHeroAdapter : ListAdapter<SuperHero, SuperHeroListViewHolder>(DiffCal
             oldItem: SuperHero,
             newItem: SuperHero
         ): Boolean {
-            return oldItem.id == newItem.id
+            return oldItem == newItem
         }
     }
 }

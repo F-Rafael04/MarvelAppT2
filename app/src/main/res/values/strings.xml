@@ -5,4 +5,6 @@
     <string name="error">ERROR</string>
 
 
+    <string name="loading">Cargando superhéroes</string>
+    <string name="empty_superheroes">No hay superhéroes disponibles</string>
 </resources>

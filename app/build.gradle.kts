@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.serialization)
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.4.21"
 }
 
 android {
@@ -40,6 +40,8 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
     implementation(libs.gson)
+    implementation("io.coil-kt:coil:2.7.0")
+    implementation("androidx.recyclerview:recyclerview:1.4.0")
     implementation(libs.kotlinx.serialization.json)
 
 

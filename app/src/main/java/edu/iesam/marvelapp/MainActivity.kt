@@ -1,7 +1,8 @@
 package edu.iesam.marvelapp
 
 import android.os.Bundle
-import android.util.Log
+import android.view.View
+import androidx.core.view.isVisible
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -15,6 +16,7 @@ import edu.iesam.marvelapp.core.time.LocalAppTime
 import edu.iesam.marvelapp.features.superheroes.data.SuperHeroDataRepository
 import edu.iesam.marvelapp.features.superheroes.data.local.xml.SuperHeroXmlLocalDataSource
 import edu.iesam.marvelapp.features.superheroes.domain.GetSuperHeroesUseCase
+import edu.iesam.marvelapp.features.superheroes.domain.SuperHero
 import edu.iesam.marvelapp.features.superheroes.presentation.SuperHeroListViewModel
 import edu.iesam.marvelapp.features.superheroes.presentation.adapter.SuperHeroAdapter
 
@@ -36,6 +38,9 @@ class MainActivity : AppCompatActivity() {
 
     private val adapterSuperHero = SuperHeroAdapter()
     private lateinit var rvSuperHeroes: RecyclerView
+    private lateinit var loading: View
+    private lateinit var errorView: View
+    private lateinit var emptyView: View
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,45 +61,50 @@ class MainActivity : AppCompatActivity() {
         initView()
         initObserver()
 
-        Log.d("MainActivity", "OnCreate")
-
-        viewModel.loadSuperHeroes()
+        if (viewModel.uiState.value == null) {
+            viewModel.loadSuperHeroes()
+        }
     }
 
     private fun initView() {
         rvSuperHeroes = findViewById(R.id.supoerhero_list)
         rvSuperHeroes.layoutManager = LinearLayoutManager(this)
         rvSuperHeroes.adapter = adapterSuperHero
+        loading = findViewById(R.id.loading)
+        errorView = findViewById(R.id.error_view)
+        emptyView = findViewById(R.id.empty_view)
     }
 
     private fun initObserver() {
         viewModel.uiState.observe(this) { uiState ->
-            Log.d("MainActivity", uiState.isLoading.toString())
             bind(uiState)
         }
     }
 
     private fun bind(uiState: SuperHeroListViewModel.UiState) {
+        renderLoading(uiState.isLoading)
+        renderError(uiState.hasError)
 
-        if (uiState.isLoading) {
-            // show loading
-        } else {
-            // hide loading
-        }
+        val superHeroes = uiState.superHeroes
+        val showResult = !uiState.isLoading && !uiState.hasError && superHeroes != null
+        renderEmptySuperHeroList(showResult && superHeroes.isNullOrEmpty())
+        renderSuperHeroList(if (showResult) superHeroes.orEmpty() else emptyList())
+    }
 
-        if (uiState.hasError) {
-            // show error view
-        } else {
-            // hide error view
-        }
+    private fun renderLoading(isLoading: Boolean) {
+        loading.isVisible = isLoading
+    }
 
-        uiState.superHeroes?.let { superHeroes ->
+    private fun renderError(hasError: Boolean) {
+        errorView.isVisible = hasError
+    }
 
-            if (superHeroes.isEmpty()) {
-                // Mostrar pantalla de listado vacío
-            }
+    private fun renderEmptySuperHeroList(isEmpty: Boolean) {
+        emptyView.isVisible = isEmpty
+    }
 
-            adapterSuperHero.submitList(superHeroes)
-        }
+    private fun renderSuperHeroList(superHeroes: List<SuperHero>) {
+        rvSuperHeroes.isVisible = superHeroes.isNotEmpty()
+        adapterSuperHero.submitList(superHeroes)
     }
 }

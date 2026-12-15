@@ -10,6 +10,8 @@
         android:id="@+id/superHero_image"
         android:layout_height="@dimen/image_xl"
         android:layout_width="@dimen/image_xl"
+        android:scaleType="centerCrop"
+        android:contentDescription="@null"
         tools:src="@tools:sample/avatars"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"

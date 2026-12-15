@@ -1,6 +1,5 @@
 package edu.iesam.marvelapp.features.superheroes.presentation
 
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -9,42 +8,45 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import edu.iesam.marvelapp.features.superheroes.domain.GetSuperHeroesUseCase
 import edu.iesam.marvelapp.features.superheroes.domain.SuperHero
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-class SuperHeroListViewModel (private val getSuperHeroesUseCase: GetSuperHeroesUseCase) : ViewModel(){
+class SuperHeroListViewModel(private val getSuperHeroesUseCase: GetSuperHeroesUseCase) : ViewModel() {
 
-    private val _uiState= MutableLiveData<UiState>()
-    val uiState : LiveData<UiState> = _uiState
+    private val _uiState = MutableLiveData<UiState>()
+    val uiState: LiveData<UiState> = _uiState
 
     fun loadSuperHeroes() {
-
-        Log.d("@dev-thread", "Main:1")
+        if (_uiState.value?.isLoading == true) return
 
         viewModelScope.launch {
-            delay(2000)
-
-            // 1. Mostramos el loading
+            // 1. Mostrar loading antes de simular la espera.
             _uiState.value = UiState(isLoading = true)
-
-            // 2. Mostrar datos
-            _uiState.value = UiState(
-                superHeroes = getSuperHeroesUseCase.invoke())
-            Log.d("@dev-thread", "Thread-2")
+            try {
+                delay(2000)
+                // 2. Consultar datos sin bloquear el hilo principal.
+                val superHeroes = withContext(Dispatchers.IO) {
+                    getSuperHeroesUseCase.invoke()
+                }
+                _uiState.value = UiState(superHeroes = superHeroes)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                _uiState.value = UiState(hasError = true)
+            }
         }
-
-        Log.d("@dev-thread", "Main:2")
-
     }
 
     data class UiState(
         val isLoading: Boolean = false,
         val hasError: Boolean = false,
-        val superHeroes : List<SuperHero>? = null
-
+        val superHeroes: List<SuperHero>? = null
     )
 
-    companion object{
+    companion object {
         fun factory(getSuperHeroesUseCase: GetSuperHeroesUseCase) = viewModelFactory {
             initializer { SuperHeroListViewModel(getSuperHeroesUseCase) }
         }
