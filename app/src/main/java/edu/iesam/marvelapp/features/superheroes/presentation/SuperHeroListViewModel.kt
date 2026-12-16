@@ -10,7 +10,6 @@ import edu.iesam.marvelapp.features.superheroes.domain.GetSuperHeroesUseCase
 import edu.iesam.marvelapp.features.superheroes.domain.SuperHero
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -23,10 +22,9 @@ class SuperHeroListViewModel(private val getSuperHeroesUseCase: GetSuperHeroesUs
         if (_uiState.value?.isLoading == true) return
 
         viewModelScope.launch {
-            // 1. Mostrar loading antes de simular la espera.
+            // 1. Mostrar loading.
             _uiState.value = UiState(isLoading = true)
             try {
-                delay(2000)
                 // 2. Consultar datos sin bloquear el hilo principal.
                 val superHeroes = withContext(Dispatchers.IO) {
                     getSuperHeroesUseCase.invoke()

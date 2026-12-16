@@ -13,6 +13,7 @@ class SuperHeroListViewHolder(private val view: View) : RecyclerView.ViewHolder(
     fun bind(superHero: SuperHero) {
         view.findViewById<TextView>(R.id.superHero_name).text = superHero.name
         view.findViewById<TextView>(R.id.superHero_slug).text = superHero.slug
+        view.findViewById<TextView>(R.id.superhero_occupation).text = superHero.occupation
         view.findViewById<ImageView>(R.id.superHero_image).loadUrl(superHero.urlimage)
     }
 }
